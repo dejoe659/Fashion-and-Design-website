@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
-import { SITE, naira, waLink } from "@/lib/site";
+import { SITE, naira } from "@/lib/site";
+import { getSettings, wa } from "@/lib/settings";
 import OrderStages from "@/components/OrderStages";
 import { submitPayment } from "../actions";
 
@@ -11,7 +12,7 @@ export default async function Account({ searchParams }) {
   const user = await requireUser();
   const { placed, paid } = await searchParams;
   const orders = await sql`SELECT * FROM orders WHERE user_id = ${user.id} ORDER BY created_at DESC`;
-  const b = SITE.payment.bank;
+  const s = await getSettings();
 
   return (
     <section className="block">
@@ -28,16 +29,16 @@ export default async function Account({ searchParams }) {
               <h3>{o.garment} <span className="badge">{o.code}</span></h3>
               <p className="muted">
                 {o.category} · Qty {o.quantity}
-                {o.price != null && <> · Price {naira(o.price)} · Deposit {naira(o.deposit ?? Math.round((o.price * SITE.payment.depositPercent) / 100))}</>}
+                {o.price != null && <> · Price {naira(o.price)} · Deposit {naira(o.deposit ?? Math.round((o.price * s.depositPercent) / 100))}</>}
                 {" "}· Payment: {o.payment_status}
               </p>
-              <OrderStages status={o.status} />
+              {o.cancelled ? <p className="msg err">This order was cancelled.</p> : <OrderStages status={o.status} />}
 
-              {o.payment_status !== "confirmed" && (
+              {!o.cancelled && o.payment_status !== "confirmed" && (
                 <details>
                   <summary className="gold" style={{ cursor: "pointer" }}>Pay deposit</summary>
                   <p className="muted">
-                    Transfer to <strong>{b.bankName}</strong>, account name <strong>{b.accountName}</strong>, number <strong>{b.accountNumber}</strong>,
+                    Transfer to <strong>{s.bank_name}</strong>, account name <strong>{s.account_name}</strong>, number <strong>{s.account_number}</strong>,
                     then enter your reference below. For cash or POS, choose it and write &quot;paid in shop&quot;.
                   </p>
                   <form className="f" action={submitPayment}>
@@ -53,7 +54,7 @@ export default async function Account({ searchParams }) {
                 </details>
               )}
               {o.payment_status === "confirmed" && <p className="msg ok">Payment confirmed. Thank you.</p>}
-              <p><a href={waLink(`Hello Peezy Empire, about my order ${o.code}`)} target="_blank" rel="noopener noreferrer">Message us about this order</a></p>
+              <p><a href={wa(s, `Hello ${s.name}, about my order ${o.code}`)} target="_blank" rel="noopener noreferrer">Message us about this order</a></p>
             </div>
           ))}
           {orders.length === 0 && <p className="muted">You have no orders yet.</p>}

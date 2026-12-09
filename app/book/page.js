@@ -1,6 +1,6 @@
 import { getUser } from "@/lib/auth";
 import { safe } from "@/lib/db";
-import { SITE } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
 import { createBooking } from "../actions";
 
 export const metadata = { title: "Book a Measurement" };
@@ -8,12 +8,13 @@ export const metadata = { title: "Book a Measurement" };
 export default async function Book({ searchParams }) {
   const { error, ok } = await searchParams;
   const user = await safe(() => getUser(), null);
+  const s = await getSettings();
   return (
     <section className="block">
       <div className="wrap">
         <div className="eyebrow">Appointments</div>
         <h1 style={{ fontSize: "clamp(2rem,5vw,3rem)" }}>Book a Measurement Visit</h1>
-        <p className="muted">Come in so we can take your measurements properly. We are in {SITE.address}. We will call or WhatsApp to confirm your slot.</p>
+        <p className="muted">Come in so we can take your measurements properly. We are in {s.address}. We will call or WhatsApp to confirm your slot.</p>
         {ok && <p className="msg ok">Booking received. We will contact you to confirm.</p>}
         {error && <p className="msg err">{error}</p>}
         <form className="f" action={createBooking}>

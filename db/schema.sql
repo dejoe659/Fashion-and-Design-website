@@ -77,3 +77,14 @@ SELECT * FROM (VALUES
   ('Alterations & Repairs', 'Resizing, hemming and repairs so your outfit fits perfectly.', 2000, 'Alterations', 7)
 ) AS v(name, description, price_from, category, sort)
 WHERE NOT EXISTS (SELECT 1 FROM services);
+
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '');
+
+CREATE TABLE IF NOT EXISTS images (
+  id SERIAL PRIMARY KEY,
+  mime TEXT NOT NULL,
+  data BYTEA NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancelled BOOLEAN NOT NULL DEFAULT false;

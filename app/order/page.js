@@ -1,5 +1,6 @@
 import { requireUser } from "@/lib/auth";
-import { CATEGORIES, SITE } from "@/lib/site";
+import { CATEGORIES } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
 import { placeOrder } from "../actions";
 
 export const metadata = { title: "Place an Order" };
@@ -11,13 +12,14 @@ const MEASURES = [
 
 export default async function Order({ searchParams }) {
   const user = await requireUser();
+  const s = await getSettings();
   const { error } = await searchParams;
   return (
     <section className="block">
       <div className="wrap">
         <div className="eyebrow">New order</div>
         <h1 style={{ fontSize: "clamp(2rem,5vw,3rem)" }}>Sewn to Perfection, Made for You</h1>
-        <p className="muted">Ordering as {user.name}. We will confirm the price with you before you pay your {SITE.payment.depositPercent}% deposit.</p>
+        <p className="muted">Ordering as {user.name}. We will confirm the price with you before you pay your {s.depositPercent}% deposit.</p>
         {error && <p className="msg err">{error}</p>}
         <form className="f" action={placeOrder} style={{ maxWidth: 760 }}>
           <div className="row2">

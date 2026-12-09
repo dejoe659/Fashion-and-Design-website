@@ -14,7 +14,13 @@ Website for **Peezy Empire**, a tailoring and fashion business in Nsukka, Enugu 
   Order received, Payment confirmed, Production started, Ready for collection, Delivered
 - Deposit and payment flow (bank transfer, cash, POS): customers submit a payment reference, admin confirms
 - Reviews with admin approval
-- Admin dashboard: orders (stage, price, deposit, payment status), bookings, reviews, gallery
+- Admin area (`/admin`) controls everything without touching code:
+  - Orders: search, edit details, stage, price, deposit, payment status, cancel or delete, WhatsApp the customer
+  - Bookings, reviews (approve, hide, delete)
+  - Services and prices: add, edit, delete
+  - Gallery: upload photos from phone or computer (stored in the Neon database)
+  - Customers: make someone an admin, delete customers
+  - Site settings: logo, contact details, WhatsApp, social links, bank account, deposit %, homepage and About text
 
 ## Setup
 
@@ -41,7 +47,7 @@ Import the repo on Vercel and add `DATABASE_URL`, `AUTH_SECRET` and `ADMIN_EMAIL
 
 ## Before going live
 
-- Edit `lib/site.js`: set the real bank name, account name and account number; check the social links and prices.
-- Add real outfit photos from the admin dashboard (paste an image URL) and add the logo.
-- Service prices are seeded in `db/schema.sql`; adjust them there or in the database.
+- Log in as admin and open **Site settings** to enter the real bank details and check the social links.
+- Open **Services & prices** to set the real prices, and **Gallery** to upload outfit photos.
+- New tables (settings, images) are created automatically the first time the site runs after an update.
 - Online card payments (e.g. Paystack) are not wired in yet; payments are confirmed manually by admin.

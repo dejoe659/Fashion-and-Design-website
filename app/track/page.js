@@ -1,4 +1,4 @@
-import { sql, safe } from "@/lib/db";
+import { sql, safe, ensureSchema } from "@/lib/db";
 import OrderStages from "@/components/OrderStages";
 import { trackOrder } from "../actions";
 
@@ -8,7 +8,8 @@ export default async function Track({ searchParams }) {
   const { code } = await searchParams;
   let order = null;
   if (code) {
-    const rows = await safe(() => sql`SELECT code, garment, status, needed_by FROM orders WHERE code = ${code.toUpperCase()}`);
+    await safe(() => ensureSchema());
+    const rows = await safe(() => sql`SELECT code, garment, status, needed_by, cancelled FROM orders WHERE code = ${code.toUpperCase()}`);
     order = rows[0] ?? null;
   }
   return (
@@ -25,7 +26,7 @@ export default async function Track({ searchParams }) {
           <div className="card" style={{ marginTop: 24 }}>
             <h3>{order.garment}</h3>
             <p className="muted">Order {order.code}</p>
-            <OrderStages status={order.status} />
+            {order.cancelled ? <p className="msg err">This order was cancelled. Please contact us.</p> : <OrderStages status={order.status} />}
           </div>
         )}
       </div>

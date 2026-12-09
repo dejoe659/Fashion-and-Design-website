@@ -1,6 +1,6 @@
 import "./globals.css";
 import Link from "next/link";
-import { SITE, waLink } from "@/lib/site";
+import { getSettings, wa } from "@/lib/settings";
 import { getUser } from "@/lib/auth";
 import { logout } from "./actions";
 
@@ -11,6 +11,7 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
+  const s = await getSettings();
   let user = null;
   try {
     user = await getUser();
@@ -21,7 +22,11 @@ export default async function RootLayout({ children }) {
       <body>
         <header className="nav">
           <div className="wrap">
-            <Link href="/" className="brand">PEEZY EMPIRE</Link>
+            <Link href="/" className="brand" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={s.logo_url} alt={s.name} style={{ height: 44, width: "auto", borderRadius: 4 }} />
+              <span>{String(s.name).toUpperCase()}</span>
+            </Link>
             <nav className="links">
               <Link href="/about">About</Link>
               <Link href="/services">Services</Link>
@@ -44,34 +49,34 @@ export default async function RootLayout({ children }) {
 
         <main>{children}</main>
 
-        <a className="wa-float" href={waLink()} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+        <a className="wa-float" href={wa(s)} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
 
         <footer>
           <div className="wrap cols">
             <div>
-              <div className="brand">PEEZY EMPIRE</div>
-              <p>One Empire, For Men, Women &amp; Children.</p>
+              <div className="brand">{String(s.name).toUpperCase()}</div>
+              <p>{s.taglineList[s.taglineList.length - 1] ?? "One Empire, For Men, Women & Children."}</p>
             </div>
             <div>
               <strong>Visit / Call</strong>
               <p>
-                {SITE.address}<br />
-                {SITE.phones.map((p) => (
+                {s.address}<br />
+                {s.phones.map((p) => (
                   <span key={p}><a href={`tel:${p}`}>{p}</a><br /></span>
                 ))}
-                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+                <a href={`mailto:${s.email}`}>{s.email}</a>
               </p>
             </div>
             <div>
               <strong>Follow us</strong>
               <p>
-                <a href={SITE.instagram.url} target="_blank" rel="noopener noreferrer">Instagram: {SITE.instagram.handle}</a><br />
-                <a href={SITE.facebook.url} target="_blank" rel="noopener noreferrer">Facebook: {SITE.facebook.handle}</a><br />
-                <a href={SITE.tiktok.url} target="_blank" rel="noopener noreferrer">TikTok: {SITE.tiktok.handle}</a>
+                <a href={s.instagram_url} target="_blank" rel="noopener noreferrer">Instagram: {s.instagram_handle}</a><br />
+                <a href={s.facebook_url} target="_blank" rel="noopener noreferrer">Facebook: {s.facebook_handle}</a><br />
+                <a href={s.tiktok_url} target="_blank" rel="noopener noreferrer">TikTok: {s.tiktok_handle}</a>
               </p>
             </div>
           </div>
-          <div className="wrap" style={{ marginTop: 24 }}>© {new Date().getFullYear()} Peezy Empire. All rights reserved.</div>
+          <div className="wrap" style={{ marginTop: 24 }}>© {new Date().getFullYear()} {s.name}. All rights reserved.</div>
         </footer>
       </body>
     </html>
