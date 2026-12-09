@@ -3,8 +3,21 @@ import Link from "next/link";
 import { getSettings, wa } from "@/lib/settings";
 import { getUser } from "@/lib/auth";
 import { logout } from "./actions";
+import MobileNav from "@/components/MobileNav";
+import PwaClient from "@/components/PwaClient";
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0b0b0d",
+};
 
 export const metadata = {
+  applicationName: "Peezy Empire",
+  appleWebApp: { capable: true, title: "Peezy Empire", statusBarStyle: "black-translucent" },
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
+  formatDetection: { telephone: false },
   title: { default: "Peezy Empire | Tailoring & Fashion in Nsukka", template: "%s | Peezy Empire" },
   description:
     "Peezy Empire: sharp, affordable, premium tailoring for men, women and children in Nsukka, Enugu State. Custom outfits, native wear, wedding and owambe styles.",
@@ -20,6 +33,7 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
+        <a className="skip" href="#content">Skip to content</a>
         <header className="nav">
           <div className="wrap">
             <Link href="/" className="brand" style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -27,7 +41,7 @@ export default async function RootLayout({ children }) {
               <img src={s.logo_url} alt={s.name} style={{ height: 44, width: "auto", borderRadius: 4 }} />
               <span>{String(s.name).toUpperCase()}</span>
             </Link>
-            <nav className="links">
+            <MobileNav>
               <Link href="/about">About</Link>
               <Link href="/services">Services</Link>
               <Link href="/gallery">Gallery</Link>
@@ -43,11 +57,12 @@ export default async function RootLayout({ children }) {
               ) : (
                 <Link className="btn small" href="/login">Login</Link>
               )}
-            </nav>
+            </MobileNav>
           </div>
         </header>
 
-        <main>{children}</main>
+        <main id="content">{children}</main>
+        <PwaClient />
 
         <a className="wa-float" href={wa(s)} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
 

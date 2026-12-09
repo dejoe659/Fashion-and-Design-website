@@ -102,3 +102,56 @@ footer .cols { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit,
 
 .wa-float { position: fixed; right: 18px; bottom: 18px; z-index: 30; background: #25d366; color: #fff; padding: 12px 18px; border-radius: 999px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
 .wa-float:hover { text-decoration: none; filter: brightness(1.08); }
+
+/* ---------- responsive + app polish ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; padding-bottom: env(safe-area-inset-bottom); }
+img { max-width: 100%; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--gold); color: #111; padding: 8px 14px; border-radius: 6px; z-index: 100; }
+.skip:focus { left: 8px; }
+:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+.nav { padding-top: env(safe-area-inset-top); }
+.menu-btn { display: none; background: transparent; border: 1px solid var(--line); color: var(--gold-2); width: 44px; height: 44px; border-radius: 8px; font-size: 1.3rem; cursor: pointer; }
+.links a, .links button { min-height: 40px; display: inline-flex; align-items: center; }
+input, select, textarea { font-size: 16px; } /* stops iPhone zooming on focus */
+.btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.btn.small { min-height: 36px; }
+.wa-float { bottom: calc(18px + env(safe-area-inset-bottom)); right: calc(18px + env(safe-area-inset-right)); }
+
+.offline-bar { position: fixed; left: 0; right: 0; top: 0; z-index: 60; background: var(--danger); color: #fff; text-align: center; padding: 8px 12px; font-size: .9rem; }
+.install-bar { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 40; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--panel-2); border: 1px solid var(--gold); border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 28px rgba(0,0,0,.5); max-width: 560px; margin: 0 auto; }
+
+@media (max-width: 860px) {
+  .nav .wrap { flex-wrap: nowrap; }
+  .menu-btn { display: inline-grid; place-items: center; }
+  .links { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--bg); border-bottom: 1px solid var(--line); flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 16px; max-height: calc(100vh - 70px); overflow-y: auto; }
+  .links.open { display: flex; }
+  .links a, .links button { padding: 12px 4px; border-bottom: 1px solid var(--line); width: 100%; }
+  .links .btn { justify-content: center; margin-top: 10px; border-bottom: 1px solid var(--gold); }
+  .links form { width: 100%; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .hero { padding: 48px 0 44px; }
+  section.block { padding: 40px 0; }
+  .hero .cta { flex-direction: column; align-items: stretch; }
+  .gallery { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .gallery figcaption { padding: 8px 10px; font-size: .8rem; }
+  .brand span { font-size: 1.05rem; }
+  .card { padding: 16px; }
+  th, td { padding: 8px 8px; }
+  footer .cols { grid-template-columns: 1fr; }
+  .wa-float { padding: 10px 14px; font-size: .9rem; }
+  .install-bar { left: 8px; right: 8px; }
+}
+@media (max-width: 380px) {
+  .brand span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+@media print {
+  .nav, .wa-float, footer, .install-bar, .offline-bar { display: none !important; }
+  body { background: #fff; color: #000; }
+}

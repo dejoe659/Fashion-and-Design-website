@@ -22,6 +22,9 @@ Website for **Peezy Empire**, a tailoring and fashion business in Nsukka, Enugu 
   - Customers: make someone an admin, delete customers
   - Site settings: logo, contact details, WhatsApp, social links, bank account, deposit %, homepage and About text
 
+- Responsive on phones, tablets and desktops (mobile menu, touch-friendly forms)
+- Installable app (PWA): "Install" prompt on Android/Chrome, "Add to Home Screen" on iPhone, offline page, caching of pages and photos (private pages like /admin and /account are never cached)
+
 ## Setup
 
 1. Create a free project at [neon.tech](https://neon.tech) and copy the connection string.
