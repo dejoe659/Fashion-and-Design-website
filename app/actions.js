@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
 import { sql } from "@/lib/db";
 import { createSession, destroySession, requireUser, getUser } from "@/lib/auth";
+import { ensureSchema } from "@/lib/db";
+import { createResetLink, findValidReset, sendResetEmail } from "@/lib/reset";
 
 const s = (fd, k) => String(fd.get(k) ?? "").trim();
 const enc = encodeURIComponent;
@@ -107,4 +109,38 @@ export async function submitReview(fd) {
 export async function trackOrder(fd) {
   const code = s(fd, "code").toUpperCase();
   redirect("/track?code=" + enc(code));
+}
+
+export async function requestReset(fd) {
+  const email = s(fd, "email").toLowerCase();
+  if (email) {
+    await ensureSchema();
+    const rows = await sql`SELECT id, name, email FROM users WHERE email = ${email}`;
+    const u = rows[0];
+    if (u) {
+      // at most one email every 2 minutes per account
+      const recent = await sql`SELECT 1 FROM password_resets WHERE user_id = ${u.id} AND created_at > now() - interval '2 minutes'`;
+      if (!recent.length) {
+        const link = await createResetLink(u.id);
+        await sendResetEmail({ to: u.email, name: u.name, link });
+      }
+    }
+  }
+  // Same answer whether or not the email exists, so nobody can probe for accounts
+  redirect("/forgot-password?sent=1");
+}
+
+export async function resetPassword(fd) {
+  const token = s(fd, "token");
+  const password = s(fd, "password");
+  const confirm = s(fd, "confirm");
+  const back = "/reset-password/" + enc(token);
+  if (password.length < 6) redirect(back + "?error=" + enc("Password must be at least 6 characters."));
+  if (password !== confirm) redirect(back + "?error=" + enc("The two passwords do not match."));
+  const reset = await findValidReset(token);
+  if (!reset) redirect("/forgot-password?expired=1");
+  const hash = await bcrypt.hash(password, 10);
+  await sql`UPDATE users SET password_hash = ${hash} WHERE id = ${reset.user_id}`;
+  await sql`UPDATE password_resets SET used = true WHERE user_id = ${reset.user_id}`;
+  redirect("/login?ok=" + enc("Password changed. Please log in with your new password."));
 }

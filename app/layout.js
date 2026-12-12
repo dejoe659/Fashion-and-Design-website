@@ -45,6 +45,7 @@ export default async function RootLayout({ children }) {
               <Link href="/about">About</Link>
               <Link href="/services">Services</Link>
               <Link href="/gallery">Gallery</Link>
+              <Link href="/videos">Videos</Link>
               <Link href="/reviews">Reviews</Link>
               <Link href="/book">Book Measurement</Link>
               <Link href="/track">Track Order</Link>

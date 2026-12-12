@@ -2,12 +2,13 @@ import { requireAdmin } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { toWaNumber } from "@/lib/settings";
 import ConfirmButton from "@/components/ConfirmButton";
-import { setRole, deleteCustomer } from "../actions";
+import { setRole, deleteCustomer, adminResetLink } from "../actions";
 
 export const metadata = { title: "Admin: Customers" };
 
-export default async function AdminCustomers() {
+export default async function AdminCustomers({ searchParams }) {
   const me = await requireAdmin();
+  const { link, uid } = await searchParams;
   const users = await sql`
     SELECT u.*, (SELECT count(*) FROM orders o WHERE o.user_id = u.id) AS order_count
     FROM users u ORDER BY u.created_at DESC`;
@@ -16,6 +17,21 @@ export default async function AdminCustomers() {
       <div className="wrap">
         <h1 style={{ fontSize: "clamp(2rem,5vw,3rem)" }}>Customers</h1>
         <p className="muted">Make someone an admin (for example an assistant) so they can manage orders. Deleting a customer also deletes their orders.</p>
+        {link && (() => {
+          const who = users.find((u) => String(u.id) === String(uid));
+          return (
+            <div className="msg ok" style={{ marginTop: 16, wordBreak: "break-all" }}>
+              <strong>Password reset link{who ? ` for ${who.name}` : ""}</strong> (works once, lasts 60 minutes):
+              <p><code>{link}</code></p>
+              {who?.phone && (
+                <a className="btn small" target="_blank" rel="noopener noreferrer"
+                  href={`https://wa.me/${toWaNumber(who.phone)}?text=${encodeURIComponent(`Hello ${who.name}, use this link to set a new password for Peezy Empire: ${link}`)}`}>
+                  Send on WhatsApp
+                </a>
+              )}
+            </div>
+          );
+        })()}
         <div className="tablewrap card" style={{ marginTop: 20 }}>
           <table>
             <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Joined</th><th>Role</th><th></th></tr></thead>
@@ -41,9 +57,13 @@ export default async function AdminCustomers() {
                       </form>
                     )}
                   </td>
-                  <td>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    <form action={adminResetLink} style={{ display: "inline" }}>
+                      <input type="hidden" name="id" value={u.id} />
+                      <button className="btn ghost small" type="submit">Reset password link</button>
+                    </form>{" "}
                     {u.id !== me.id && (
-                      <form action={deleteCustomer}>
+                      <form action={deleteCustomer} style={{ display: "inline" }}>
                         <input type="hidden" name="id" value={u.id} />
                         <ConfirmButton className="btn danger small" type="submit" message={`Delete ${u.name} and all their orders?`}>Delete</ConfirmButton>
                       </form>

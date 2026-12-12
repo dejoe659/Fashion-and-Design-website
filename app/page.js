@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { naira } from "@/lib/site";
 import { getSettings, wa } from "@/lib/settings";
-import { sql, safe } from "@/lib/db";
+import { sql, safe, ensureSchema } from "@/lib/db";
+import VideoPlayer from "@/components/VideoPlayer";
 
 function Headline({ text }) {
   // *word* is shown in gold
@@ -14,6 +15,8 @@ function Headline({ text }) {
 export default async function Home() {
   const s = await getSettings();
   const services = await safe(() => sql`SELECT * FROM services ORDER BY sort, id LIMIT 6`);
+  await safe(() => ensureSchema());
+  const videos = await safe(() => sql`SELECT * FROM videos ORDER BY created_at DESC LIMIT 3`);
   const reviews = await safe(() => sql`SELECT name, rating, comment FROM reviews WHERE approved ORDER BY created_at DESC LIMIT 3`);
 
   return (
@@ -55,6 +58,24 @@ export default async function Home() {
           <p style={{ marginTop: 20 }}><Link href="/services">View all services and pricing →</Link></p>
         </div>
       </section>
+
+      {videos.length > 0 && (
+        <section className="block">
+          <div className="wrap">
+            <div className="eyebrow">Watch</div>
+            <h2>See Our Craft</h2>
+            <div className="grid g3" style={{ marginTop: 24 }}>
+              {videos.map((v) => (
+                <div className="vcard" key={v.id}>
+                  <VideoPlayer url={v.url} title={v.title} />
+                  <div className="body"><strong>{v.title}</strong></div>
+                </div>
+              ))}
+            </div>
+            <p style={{ marginTop: 20 }}><Link href="/videos">All videos →</Link></p>
+          </div>
+        </section>
+      )}
 
       <section className="block" style={{ background: "var(--panel)", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }}>
         <div className="wrap">

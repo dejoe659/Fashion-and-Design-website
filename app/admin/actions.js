@@ -5,6 +5,9 @@ import { sql } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { ORDER_STAGES } from "@/lib/site";
 import { SETTING_FIELDS } from "@/lib/settings";
+import { redirect } from "next/navigation";
+import { createResetLink } from "@/lib/reset";
+import { parseVideo } from "@/lib/video";
 
 const s = (fd, k) => String(fd.get(k) ?? "").trim();
 const int = (v) => parseInt(v, 10);
@@ -26,10 +29,12 @@ export async function updateOrder(fd) {
   const id = int(s(fd, "id"));
   const status = s(fd, "status");
   if (!ORDER_STAGES.includes(status)) return;
+  const paymentStatus = s(fd, "payment_status");
+  const finalStatus = paymentStatus === "confirmed" && status === "Order received" ? "Payment confirmed" : status;
   await sql`
     UPDATE orders SET
-      status = ${status},
-      payment_status = ${s(fd, "payment_status")},
+      status = ${finalStatus},
+      payment_status = ${paymentStatus},
       price = ${num(s(fd, "price"))},
       deposit = ${num(s(fd, "deposit"))},
       garment = ${s(fd, "garment")},
@@ -175,4 +180,58 @@ export async function resetLogo() {
   await requireAdmin();
   await sql`DELETE FROM settings WHERE key = 'logo_url'`;
   revalidatePath("/", "layout");
+}
+
+/* ---------------- payments ---------------- */
+export async function confirmPayment(fd) {
+  await requireAdmin();
+  await sql`
+    UPDATE orders SET
+      payment_status = 'confirmed',
+      status = CASE WHEN status = 'Order received' THEN 'Payment confirmed' ELSE status END
+    WHERE id = ${int(s(fd, "id"))}`;
+  revalidatePath("/admin");
+  revalidatePath("/account");
+}
+
+export async function rejectPayment(fd) {
+  await requireAdmin();
+  await sql`
+    UPDATE orders SET payment_status = 'unpaid', payment_reference = NULL, payment_method = NULL
+    WHERE id = ${int(s(fd, "id"))} AND payment_status <> 'confirmed'`;
+  revalidatePath("/admin");
+  revalidatePath("/account");
+}
+
+/* ---------------- password reset link for a customer ---------------- */
+export async function adminResetLink(fd) {
+  await requireAdmin();
+  const id = int(s(fd, "id"));
+  const link = await createResetLink(id);
+  redirect(`/admin/customers?link=${encodeURIComponent(link)}&uid=${id}`);
+}
+
+/* ---------------- videos ---------------- */
+export async function addVideo(fd) {
+  await requireAdmin();
+  const title = s(fd, "title");
+  const url = s(fd, "url");
+  const description = s(fd, "description");
+  if (!title || !url) redirect("/admin/videos?error=" + encodeURIComponent("Title and video link are required."));
+  if (!parseVideo(url)) {
+    redirect("/admin/videos?error=" + encodeURIComponent("That link can't be shown. Use a YouTube, Facebook, TikTok (full /video/ link), Instagram or direct .mp4 link."));
+  }
+  await sql`INSERT INTO videos (title, description, url) VALUES (${title}, ${description}, ${url})`;
+  revalidatePath("/admin/videos");
+  revalidatePath("/videos");
+  revalidatePath("/");
+  redirect("/admin/videos?ok=1");
+}
+
+export async function deleteVideo(fd) {
+  await requireAdmin();
+  await sql`DELETE FROM videos WHERE id = ${int(s(fd, "id"))}`;
+  revalidatePath("/admin/videos");
+  revalidatePath("/videos");
+  revalidatePath("/");
 }

@@ -6,6 +6,7 @@ const TABS = [
   ["/admin", "Orders & bookings"],
   ["/admin/services", "Services & prices"],
   ["/admin/gallery", "Gallery"],
+  ["/admin/videos", "Videos"],
   ["/admin/reviews", "Reviews"],
   ["/admin/customers", "Customers"],
   ["/admin/settings", "Site settings"],

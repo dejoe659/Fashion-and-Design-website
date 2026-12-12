@@ -2,7 +2,7 @@ import { sql, ensureSchema } from "@/lib/db";
 import { ORDER_STAGES, CATEGORIES, naira } from "@/lib/site";
 import { toWaNumber } from "@/lib/settings";
 import ConfirmButton from "@/components/ConfirmButton";
-import { updateOrder, toggleCancelOrder, deleteOrder, setBookingStatus, deleteBooking } from "./actions";
+import { confirmPayment, rejectPayment, updateOrder, toggleCancelOrder, deleteOrder, setBookingStatus, deleteBooking } from "./actions";
 
 export const metadata = { title: "Admin: Orders" };
 
@@ -10,7 +10,9 @@ export default async function Admin({ searchParams }) {
   await ensureSchema();
   const { q = "" } = await searchParams;
   const like = `%${q}%`;
-  const [orders, bookings, counts] = await Promise.all([
+  const [pendingPay, orders, bookings, counts] = await Promise.all([
+    sql`SELECT o.*, u.name AS customer, u.phone FROM orders o JOIN users u ON u.id = o.user_id
+        WHERE o.payment_status = 'pending' AND NOT o.cancelled ORDER BY o.created_at`,
     sql`SELECT o.*, u.name AS customer, u.phone, u.email
         FROM orders o JOIN users u ON u.id = o.user_id
         WHERE (${q} = '' OR o.code ILIKE ${like} OR u.name ILIKE ${like} OR o.garment ILIKE ${like} OR u.phone ILIKE ${like})
@@ -34,6 +36,37 @@ export default async function Admin({ searchParams }) {
           <div className="card"><div className="muted">Payments to confirm</div><h2 className="gold">{c.pending_payments}</h2></div>
           <div className="card"><div className="muted">Pending bookings</div><h2>{c.pending_bookings}</h2></div>
           <div className="card"><div className="muted">Reviews to approve</div><h2>{c.pending_reviews}</h2></div>
+        </div>
+
+        <div className="card" style={{ marginBottom: 40, borderColor: pendingPay.length ? "var(--gold)" : undefined }}>
+          <h2 style={{ fontSize: "1.5rem" }}>Payments waiting for confirmation ({pendingPay.length})</h2>
+          <p className="muted">Check your bank app or POS for the money, then confirm. Confirming moves the order to &quot;Payment confirmed&quot;.</p>
+          <div className="grid">
+            {pendingPay.map((o) => (
+              <div key={o.id} className="card" style={{ background: "var(--panel-2)" }}>
+                <strong>{o.customer}</strong> <span className="badge">{o.code}</span>
+                <p className="muted" style={{ margin: "6px 0" }}>
+                  {o.garment} · Paid by <strong>{o.payment_method}</strong> · Reference: <strong>{o.payment_reference}</strong><br />
+                  Price {naira(o.price)} · Deposit {naira(o.deposit)}
+                </p>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <form action={confirmPayment}>
+                    <input type="hidden" name="id" value={o.id} />
+                    <button className="btn small" type="submit">Confirm payment</button>
+                  </form>
+                  <form action={rejectPayment}>
+                    <input type="hidden" name="id" value={o.id} />
+                    <ConfirmButton className="btn danger small" type="submit" message="Reject this payment? The customer will be asked to pay again.">Not received</ConfirmButton>
+                  </form>
+                  <a className="btn ghost small" target="_blank" rel="noopener noreferrer"
+                    href={`https://wa.me/${toWaNumber(o.phone)}?text=${encodeURIComponent(`Hello ${o.customer}, we have received your payment for order ${o.code}. Thank you!`)}`}>
+                    WhatsApp customer
+                  </a>
+                </div>
+              </div>
+            ))}
+            {pendingPay.length === 0 && <p className="muted">Nothing waiting. New payment submissions will show up here.</p>}
+          </div>
         </div>
 
         <h2>Orders</h2>

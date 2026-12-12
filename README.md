@@ -14,12 +14,17 @@ Website for **Peezy Empire**, a tailoring and fashion business in Nsukka, Enugu 
   Order received, Payment confirmed, Production started, Ready for collection, Delivered
 - Deposit and payment flow (bank transfer, cash, POS): customers submit a payment reference, admin confirms
 - Reviews with admin approval
+- "Forgot password": emailed one-time reset link (needs `RESEND_API_KEY`), with an admin-generated link as backup
+- Public Videos page
 - Admin area (`/admin`) controls everything without touching code:
   - Orders: search, edit details, stage, price, deposit, payment status, cancel or delete, WhatsApp the customer
   - Bookings, reviews (approve, hide, delete)
   - Services and prices: add, edit, delete
   - Gallery: upload photos from phone or computer (stored in the Neon database)
   - Customers: make someone an admin, delete customers
+  - Payments: a "waiting for confirmation" list with one-click Confirm / Not received
+  - Videos: post videos from YouTube, Facebook, TikTok, Instagram or a direct .mp4 link
+  - Customers: also create a password reset link for any customer
   - Site settings: logo, contact details, WhatsApp, social links, bank account, deposit %, homepage and About text
 
 - Responsive on phones, tablets and desktops (mobile menu, touch-friendly forms)
